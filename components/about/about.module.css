@@ -39,7 +39,7 @@
 
 .section {
   position: relative;
-  padding: 7rem 1.5rem;
+  padding: clamp(2.5rem, 4.5vw, 3.75rem) 1.5rem;
 }
 
 .sectionTint {
@@ -59,7 +59,7 @@
 
 .head {
   max-width: 760px;
-  margin-bottom: 3.5rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
 }
 
 .eyebrow {
@@ -1160,7 +1160,7 @@
 }
 
 .sectionTint + .sectionCta {
-  padding-top: 4rem;
+  padding-top: clamp(2rem, 3.5vw, 2.75rem);
   background: linear-gradient(180deg, var(--tm-surface) 0, var(--tm-canvas) 22rem);
 }
 
@@ -1506,7 +1506,7 @@
 
 @media (max-width: 640px) {
   .section {
-    padding: 4.5rem 1rem;
+    padding: 2rem 1rem;
   }
 
   .sectionCta {
@@ -1518,7 +1518,7 @@
   }
 
   .head {
-    margin-bottom: 2.5rem;
+    margin-bottom: 1.5rem;
   }
 
   .proofList {

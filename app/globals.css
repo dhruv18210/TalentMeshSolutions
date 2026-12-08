@@ -209,7 +209,7 @@ html.js-ready .aos[data-aos-visible='false'] {
   --tm-table-row-height: 52px;
   --tm-drawer-width: 480px;
   --tm-page-gutter: clamp(1rem, 3vw, 2rem);
-  --tm-section-space: clamp(4rem, 8vw, 10rem);
+  --tm-section-space: clamp(2.25rem, 4vw, 3.75rem);
   --tm-brand: #0056B3;
 }
 
@@ -343,7 +343,7 @@ html.js-ready .aos[data-aos-visible='false'] {
   }
 
   .premium-section {
-    padding: 6rem 1.5rem;
+    padding: 2.25rem 1.25rem;
   }
 
   .mobile-hide {

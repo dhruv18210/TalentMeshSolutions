@@ -1,5 +1,5 @@
 .ctaSection {
-  padding: 5rem 2rem;
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1rem, 3vw, 2rem);
   width: 100%;
   display: flex;
   justify-content: center;

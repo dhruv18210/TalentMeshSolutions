@@ -1,6 +1,6 @@
 /* Shared Layout */
 .section {
-    padding: 6rem 2rem;
+    padding: clamp(2.5rem, 4.5vw, 3.75rem) 2rem;
     position: relative;
     overflow: hidden;
 }
@@ -56,10 +56,9 @@
 
 /* HERO SECTION */
 .hero {
-    padding: 8rem 2rem 8rem;
+    padding: clamp(5rem, 8vw, 6.5rem) 2rem clamp(2.5rem, 4.5vw, 3.75rem);
     position: relative;
     overflow: hidden;
-    min-height: 80vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2198,7 +2197,7 @@
 /* Mobile Large (max-width: 768px) */
 @media (max-width: 768px) {
     .section {
-        padding: 4rem 1rem;
+        padding: 2.25rem 1rem;
     }
 
     .hero {
@@ -2565,7 +2564,7 @@
     }
 
     .section {
-        padding: 3rem 1rem;
+        padding: 1.75rem 1rem;
     }
 
     .howItWorks,

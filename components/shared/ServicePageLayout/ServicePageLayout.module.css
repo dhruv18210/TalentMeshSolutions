@@ -11,7 +11,7 @@
 /* ── Hero Section ── */
 .hero {
     position: relative;
-    padding: 6rem 1.5rem 4rem;
+    padding: clamp(4.75rem, 7vw, 5.5rem) 1.5rem clamp(2rem, 3.5vw, 2.75rem);
     text-align: center;
     display: flex;
     justify-content: center;
@@ -121,7 +121,7 @@
 
 /* ── Approach Section (Option C: Soft Ambient Gradient) ── */
 .approachSection {
-    padding: 6.5rem 1.5rem;
+    padding: clamp(2.5rem, 4.5vw, 3.75rem) 1.5rem;
     background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
     border-top: 1px solid #E2E8F0;
 }
@@ -293,7 +293,7 @@
 
 /* ── Contact / Lead-Capture Form Section ── */
 .formSection {
-    padding: 6rem 1.5rem 8rem;
+    padding: clamp(2.5rem, 4.5vw, 3.75rem) 1.5rem clamp(2.75rem, 4.5vw, 4rem);
     background: #ffffff;
 }
 
@@ -549,13 +549,13 @@
 
     .approachSection,
     .formSection {
-        padding: 4.5rem 1.25rem;
+        padding: 2.25rem 1.25rem;
     }
 }
 
 @media (max-width: 768px) {
     .hero {
-        padding: 4.5rem 1.25rem 3rem;
+        padding: 4.5rem 1.25rem 2rem;
     }
 
     .description {
@@ -592,7 +592,7 @@
    what separates the flagship page from its siblings. */
 .editorial .hero {
     text-align: left;
-    padding: 7rem 1.5rem 4rem;
+    padding: clamp(5rem, 7vw, 6rem) 1.5rem clamp(2rem, 3.5vw, 2.75rem);
 }
 
 /* The container keeps its `margin: 0 auto` centring — only the content inside
@@ -630,7 +630,7 @@
 
 /* A little more air between the argument and the method. */
 .editorial .approachSection {
-    padding: 8rem 1.5rem;
+    padding: clamp(2.75rem, 4.5vw, 4rem) 1.5rem;
 }
 
 /* ── Dithered brand texture ──
@@ -672,7 +672,11 @@
 
 @media (max-width: 720px) {
     .editorial .hero {
-        padding: 4.5rem 1.5rem 3rem;
+        padding: 4.5rem 1.5rem 2rem;
+    }
+
+    .editorial .approachSection {
+        padding: 2.25rem 1.25rem;
     }
 
     .editorial .title {

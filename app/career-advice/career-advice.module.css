@@ -3,7 +3,7 @@
     position: relative;
     min-height: 100vh;
     padding-top: 80px;
-    padding-bottom: 5rem;
+    padding-bottom: clamp(2rem, 3.5vw, 3rem);
     overflow-x: clip;
     color: var(--neutral-text, #12263A);
 }
@@ -554,7 +554,7 @@
 
 /* ─── 3. How It Works Section ───────────────────────────────────────────────── */
 .howSection {
-    padding: clamp(56px, 9vh, 88px) 16px;
+    padding: clamp(32px, 4.5vw, 56px) 16px;
     position: relative;
 }
 
@@ -1035,7 +1035,7 @@
 
 /* ─── 5. FAQ Section ────────────────────────────────────────────────────────── */
 .faqSection {
-    padding: clamp(56px, 9vh, 88px) 16px;
+    padding: clamp(32px, 4.5vw, 56px) 16px;
     position: relative;
 }
 

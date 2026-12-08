@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     motion,
     AnimatePresence,
@@ -43,16 +43,49 @@ const FLAT_INDUSTRIES = INDUSTRY_ROWS.flat();
 export default function IndustriesGrid() {
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [supportsHover, setSupportsHover] = useState(false);
+    const [isTouchMode, setIsTouchMode] = useState(false);
+    const [cardSize, setCardSize] = useState({ width: 320, height: 200 });
+    const containerRef = useRef<HTMLDivElement>(null);
+    const isTouchRef = useRef(false);
     const reduceMotion = useReducedMotion();
 
-    // The follower card is pointer-only; touch devices never get a hover state.
+    // Detect hover capability and responsive card dimensions.
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
-        setSupportsHover(mq.matches);
-        const handler = (e: MediaQueryListEvent) => setSupportsHover(e.matches);
-        mq.addEventListener('change', handler);
-        return () => mq.removeEventListener('change', handler);
+        const updateHover = () => {
+            setSupportsHover(mq.matches);
+            if (!mq.matches) {
+                isTouchRef.current = true;
+                setIsTouchMode(true);
+            }
+        };
+        const updateSize = () => {
+            const w = Math.min(320, Math.max(220, window.innerWidth - 32));
+            setCardSize({ width: w, height: Math.round(w * (200 / 320)) });
+        };
+        updateHover();
+        updateSize();
+        mq.addEventListener('change', updateHover);
+        window.addEventListener('resize', updateSize);
+        return () => {
+            mq.removeEventListener('change', updateHover);
+            window.removeEventListener('resize', updateSize);
+        };
     }, []);
+
+    // Dismiss touch preview when tapping outside.
+    useEffect(() => {
+        if (hoveredIndex === null || !isTouchMode) return;
+        const onPointerDown = (e: PointerEvent) => {
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                setHoveredIndex(null);
+            }
+        };
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown);
+        };
+    }, [hoveredIndex, isTouchMode]);
 
     // Coordinates for the follower card, softened by a spring for lag/inertia.
     const mouseX = useMotionValue(0);
@@ -67,11 +100,17 @@ export default function IndustriesGrid() {
     const rotate = useSpring(rotateRaw, { damping: 20, stiffness: 200 });
 
     const handleMouseMove = (e: React.MouseEvent) => {
+        if (isTouchRef.current) return;
         mouseX.set(e.clientX - 160);
         mouseY.set(e.clientY - 210);
     };
 
-    const showFollower = supportsHover && !reduceMotion;
+    const handleTagClick = (flatIndex: number) => {
+        if (!isTouchRef.current && supportsHover) return;
+        setHoveredIndex((prev) => (prev === flatIndex ? null : flatIndex));
+    };
+
+    const showFollower = !reduceMotion;
 
     return (
         <section className="relative" id="industries" onMouseMove={handleMouseMove}>
@@ -87,19 +126,64 @@ export default function IndustriesGrid() {
                             We recruit skilled professionals across a wide range of industries.
                         </p>
 
-                        <div className={styles.industriesContainer}>
+                        <AnimatePresence mode="wait">
+                            {showFollower && isTouchMode && hoveredIndex !== null && (
+                                <motion.div
+                                    key={FLAT_INDUSTRIES[hoveredIndex].name}
+                                    initial={{ opacity: 0, scale: 0.92 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.92 }}
+                                    transition={{ type: 'spring', damping: 25, stiffness: 260 }}
+                                    className={styles.industryTouchPreview}
+                                    style={{
+                                        width: cardSize.width,
+                                        height: cardSize.height,
+                                    }}
+                                >
+                                    <motion.img
+                                        src={FLAT_INDUSTRIES[hoveredIndex].image}
+                                        alt={FLAT_INDUSTRIES[hoveredIndex].name}
+                                        initial={{ scale: 1.12 }}
+                                        animate={{ scale: 1 }}
+                                        exit={{ scale: 1.12 }}
+                                        transition={{ duration: 0.35, ease: 'easeOut' }}
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    />
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        <div ref={containerRef} className={styles.industriesContainer}>
                             {INDUSTRY_ROWS.map((row, rowIndex) => (
                                 <div key={rowIndex} className={styles.industryRow}>
                                     {row.map((ind) => {
                                         const Icon = ICONS[ind.icon as keyof typeof ICONS] || Monitor;
                                         const flatIndex = FLAT_INDUSTRIES.indexOf(ind);
+                                        const isActive = hoveredIndex === flatIndex;
                                         return (
                                             <div
                                                 key={ind.name}
                                                 className={styles.industryTag}
+                                                data-active={isActive ? 'true' : undefined}
                                                 style={{ '--hover-color': ind.color } as React.CSSProperties}
-                                                onMouseEnter={() => setHoveredIndex(flatIndex)}
-                                                onMouseLeave={() => setHoveredIndex(null)}
+                                                onPointerDown={(e) => {
+                                                    const touch = e.pointerType !== 'mouse';
+                                                    isTouchRef.current = touch;
+                                                    setIsTouchMode(touch);
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    if (!isTouchRef.current && supportsHover) {
+                                                        if (hoveredIndex === null) {
+                                                            mouseX.jump(e.clientX - 160);
+                                                            mouseY.jump(e.clientY - 210);
+                                                        }
+                                                        setHoveredIndex(flatIndex);
+                                                    }
+                                                }}
+                                                onMouseLeave={() => {
+                                                    if (!isTouchRef.current && supportsHover) setHoveredIndex(null);
+                                                }}
+                                                onClick={() => handleTagClick(flatIndex)}
                                             >
                                                 <span className={styles.tagIcon}>
                                                     <Icon size={22} />
@@ -125,9 +209,9 @@ export default function IndustriesGrid() {
                 </div>
             )}
 
-            {/* Cursor-following preview card */}
+            {/* Cursor-following preview card (desktop pointer only) */}
             <AnimatePresence>
-                {showFollower && hoveredIndex !== null && (
+                {showFollower && !isTouchMode && hoveredIndex !== null && (
                     <motion.div
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -140,8 +224,8 @@ export default function IndustriesGrid() {
                             x,
                             y,
                             rotate,
-                            width: 320,
-                            height: 200,
+                            width: cardSize.width,
+                            height: cardSize.height,
                             pointerEvents: 'none',
                             zIndex: 9999,
                             overflow: 'hidden',

@@ -10,7 +10,7 @@ import { createScrub } from './scrub';
 import styles from './home.module.css';
 
 // Must match the pinned-side-scroll media query in home.module.css.
-const PIN_QUERY = '(min-width: 1025px) and (min-height: 760px) and (prefers-reduced-motion: no-preference)';
+const PIN_QUERY = '(min-height: 520px) and (prefers-reduced-motion: no-preference)';
 
 const LEDE = 'End-to-end recruitment, staffing, and capability enablement tailored to your strategic business goals.';
 
@@ -89,7 +89,7 @@ export default function Services() {
         const cards = Array.from(rail.querySelectorAll('article'));
         let cardX: number[] = []; // each card's centre with the rail at rest
         // Offsets from the heading's place to its centred intro spot.
-        const head = { tx: 0, ty: 0, ly: 0 };
+        const head = { tx: 0, ty: 0, ly: 0, boost: 0.3, narrow: false };
 
         const clearPinned = () => {
             rail.style.transform = '';
@@ -109,14 +109,17 @@ export default function Services() {
             // The heading rests in the centre for `hold`, then takes the rest
             // of the intro to settle.
             const q = Math.min(1, Math.max(0, (scrolled - hold) / (intro - hold)));
-            const rest = 1 - q * q * (3 - 2 * q);
+            const smooth = (t: number) => 1 - t * t * (3 - 2 * t);
+            const rest = smooth(q);
+            const headRest = head.narrow ? smooth(Math.min(1, q / 0.55)) : rest;
+            const cardRest = head.narrow ? smooth(Math.min(1, Math.max(0, (q - 0.5) / 0.5))) : rest;
             const p = Math.min(1, Math.max(0, (scrolled - intro) / dist));
-            const x = startX + enterX * rest - p * travel;
+            const x = startX + enterX * cardRest - p * travel;
 
-            title.style.transform = `translate3d(${(head.tx * rest).toFixed(1)}px, ${(head.ty * rest).toFixed(1)}px, 0) scale(${(1 + 0.3 * rest).toFixed(3)})`;
+            title.style.transform = `translate3d(${(head.tx * headRest).toFixed(1)}px, ${(head.ty * headRest).toFixed(1)}px, 0) scale(${(1 + head.boost * headRest).toFixed(3)})`;
             // Each lede line is centred at first and slides to the left edge.
             words.forEach((word, i) => {
-                word.style.transform = `translate3d(${(wordX[i] * rest).toFixed(1)}px, ${(head.ly * rest).toFixed(1)}px, 0)`;
+                word.style.transform = `translate3d(${(wordX[i] * headRest).toFixed(1)}px, ${(head.ly * headRest).toFixed(1)}px, 0)`;
             });
             // The counter and progress bar wait until the heading has landed.
             meter.style.opacity = Math.min(1, Math.max(0, (q - 0.8) / 0.2)).toFixed(3);
@@ -179,15 +182,27 @@ export default function Services() {
                 const stage = pin.firstElementChild!.getBoundingClientRect();
                 const dy = stage.top + 30 + stage.height / 2 - (t.top + w[w.length - 1].bottom) / 2;
                 title.style.transformOrigin = `${(t.width / 2).toFixed(1)}px 50%`;
+                head.boost = Math.max(0, Math.min(0.3, (document.documentElement.clientWidth - 32) / Math.max(1, t.width) - 1));
                 head.tx = centre - (t.left + t.width / 2);
-                head.ty = dy - t.height * 0.15;
-                head.ly = dy + t.height * 0.15;
+                head.ty = dy - t.height * (head.boost / 2);
+                head.ly = dy + t.height * (head.boost / 2);
 
                 intro = window.innerHeight * 1.05;
                 hold = window.innerHeight * 0.15;
-                enterX = centre + 40;
-                startX = centre - rects[0].left;
-                travel = Math.max(0, startX - (centre - rects[rects.length - 1].right));
+                const outro = rail.querySelector(`.${styles.svcOutro}`) as HTMLElement | null;
+                const isNarrow = document.documentElement.clientWidth <= 860;
+                head.narrow = isNarrow;
+                if (isNarrow) {
+                    startX = centre - (rects[0].left + rects[0].width / 2);
+                    const endTarget = outro ? outro.getBoundingClientRect() : rects[rects.length - 1];
+                    const endX = centre - (endTarget.left + endTarget.width / 2);
+                    travel = Math.max(0, startX - endX);
+                } else {
+                    startX = centre - rects[0].left;
+                    travel = Math.max(0, startX - (centre - rects[rects.length - 1].right));
+                }
+                // Keep the first card completely off the right edge during the centred intro.
+                enterX = 2 * centre + 40 - rects[0].left - startX;
                 // Slightly geared up, so the intro does not lengthen the pin.
                 dist = travel * 0.8;
             }

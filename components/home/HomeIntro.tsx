@@ -38,7 +38,7 @@ export default function HomeIntro() {
                         <path id="tm-intro-t" d={LOGO_T} fill="#006FB9" />
                     </svg>
                 </div>
-                <canvas id="tm-intro-canvas" className={styles.introCanvas} />
+                <canvas id="tm-intro-canvas" className={styles.introCanvas} suppressHydrationWarning />
             </div>
             <script dangerouslySetInnerHTML={{ __html: `(${bootIntro.toString()})()` }} />
         </>

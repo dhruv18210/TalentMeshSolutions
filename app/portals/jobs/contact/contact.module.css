@@ -8,7 +8,7 @@
     background: var(--contact-surface);
     color: var(--contact-ink);
     font-family: var(--font-schibsted), 'Schibsted Grotesk', sans-serif;
-    padding: 0 32px 110px;
+    padding: 0 32px clamp(40px, 5vw, 60px);
     position: relative;
     isolation: isolate;
 }
